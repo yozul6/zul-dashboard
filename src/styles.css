@@ -1,0 +1,878 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ZUL — design system. Iron, bone, rust. War room + reliquary. */
+
+@theme inline {
+  --font-display: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-bone: var(--bone);
+  --color-rust: var(--rust);
+  --color-rust-dim: var(--rust-dim);
+  --color-phosphor: var(--phosphor);
+  --color-blood: var(--blood);
+  --color-iron: var(--iron);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--rust);
+  --color-primary-foreground: var(--background);
+  --color-secondary: var(--surface-2);
+  --color-secondary-foreground: var(--foreground);
+  --color-accent: var(--rust-dim);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--blood);
+  --color-destructive-foreground: var(--bone);
+  --color-input: var(--surface-2);
+  --color-ring: var(--rust);
+  --color-ring-offset-background: var(--background);
+
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 3px;
+}
+
+:root {
+  --background: oklch(0.135 0.006 60);
+  --foreground: oklch(0.9 0.012 75);
+  --surface: oklch(0.175 0.008 60);
+  --surface-2: oklch(0.215 0.01 60);
+  --border: oklch(0.28 0.012 60);
+  --border-strong: oklch(0.42 0.018 55);
+  --muted: oklch(0.22 0.008 60);
+  --muted-foreground: oklch(0.58 0.013 70);
+  --bone: oklch(0.92 0.012 80);
+  --iron: oklch(0.35 0.012 60);
+  --rust: oklch(0.62 0.14 38);
+  --rust-dim: oklch(0.45 0.1 38);
+  --phosphor: oklch(0.78 0.18 145);
+  --blood: oklch(0.55 0.22 25);
+  --radius: 2px;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html,
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, oklch(0.2 0.025 40 / 0.2), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 100% 100%, oklch(0.18 0.015 60 / 0.22), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: var(--rust-dim);
+    color: var(--bone);
+  }
+}
+
+/* Film grain overlay */
+@utility grain {
+  position: relative;
+  &::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.04;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+}
+
+@utility hairline {
+  border: 1px solid var(--color-border);
+}
+
+@utility panel {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--surface) 92%, transparent),
+    color-mix(in oklab, var(--surface) 78%, transparent)
+  );
+  border: 1px solid var(--color-border);
+  position: relative;
+}
+
+@utility panel-corners {
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-color: var(--rust);
+    border-style: solid;
+    border-width: 0;
+  }
+  &::before {
+    top: -1px;
+    left: -1px;
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+  &::after {
+    bottom: -1px;
+    right: -1px;
+    border-bottom-width: 1px;
+    border-right-width: 1px;
+  }
+}
+
+@utility label-tactical {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+@utility serif-display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Sonar pulse on status dots */
+@keyframes sonar {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes drift {
+  0% {
+    transform: translateY(-10vh);
+    opacity: 0;
+  }
+  5% {
+    opacity: 0.6;
+  }
+  95% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(110vh);
+    opacity: 0;
+  }
+}
+@keyframes glitch-x {
+  0%,
+  100% {
+    transform: translate(0);
+    filter: none;
+  }
+  20% {
+    transform: translate(-1px, 0);
+    filter: hue-rotate(10deg);
+  }
+  40% {
+    transform: translate(1px, -1px);
+  }
+  60% {
+    transform: translate(-1px, 1px);
+  }
+  80% {
+    transform: translate(1px, 0);
+  }
+}
+@keyframes caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pulse-soft {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 currentColor;
+  }
+  50% {
+    box-shadow: 0 0 12px 0 currentColor;
+  }
+}
+
+.sonar-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px solid currentColor;
+  animation: sonar 2.2s ease-out infinite;
+}
+.breathe {
+  animation: breathe 3.6s ease-in-out infinite;
+}
+.glitching {
+  animation: glitch-x 180ms steps(2, end) 2;
+}
+.caret {
+  animation: caret 1s steps(1) infinite;
+}
+
+.drift-line {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 1px;
+  top: 0;
+  z-index: 2;
+  background: linear-gradient(90deg, transparent, var(--rust), transparent);
+  opacity: 0;
+  pointer-events: none;
+  animation: drift 7s linear infinite;
+  animation-delay: 4s;
+}
+
+/* Living-machine backdrop. Deep iron, no aurora. Reads as a sealed,
+   sovereign system: faint tactical grid + slow scan line + vignette. */
+.alive-bg {
+  background-color: oklch(0.115 0.005 60);
+  background-image:
+    radial-gradient(ellipse 90% 70% at 50% 0%, oklch(0.17 0.012 35 / 0.35), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 50% 110%, oklch(0.1 0.008 60 / 0.75), transparent 70%);
+  background-attachment: fixed;
+}
+
+/* Faint tactical grid plane — barely visible, reads as substrate. */
+.machine-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, oklch(0.55 0.04 38 / 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(0.55 0.04 38 / 0.028) 1px, transparent 1px);
+  background-size:
+    72px 72px,
+    72px 72px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 0%, transparent 88%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 0%, transparent 88%);
+}
+
+/* Slow horizontal scan line travelling top → bottom. */
+@keyframes machine-scan {
+  0% {
+    transform: translateY(-10vh);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.28;
+  }
+  90% {
+    opacity: 0.28;
+  }
+  100% {
+    transform: translateY(110vh);
+    opacity: 0;
+  }
+}
+.machine-scan {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 160px;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    oklch(0.6 0.1 38 / 0.035) 50%,
+    transparent 100%
+  );
+  animation: machine-scan 28s linear infinite;
+}
+
+/* Corner vignette — pulls the eye to centre. */
+.machine-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 120% 90% at 50% 50%,
+    transparent 60%,
+    oklch(0.07 0 0 / 0.45) 100%
+  );
+}
+
+/* Bottom data ticker */
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.ticker-track {
+  display: inline-block;
+  animation: ticker-scroll 80s linear infinite;
+  will-change: transform;
+}
+
+/* Hero composition helpers */
+.hero-sphere-mask {
+  mask-image: radial-gradient(ellipse 70% 55% at 50% 45%, black 0%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 45%, black 0%, transparent 80%);
+}
+/* Core sits directly on the page background — no plate, no halo blob.
+   The 3D scene provides its own additive glow around the shell. */
+.hero-core-plate {
+  width: 100%;
+  height: 100%;
+}
+
+/* Lenis smooth-scroll plays better when the browser doesn't fight it */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--iron);
+  border: 1px solid var(--border);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--rust-dim);
+}
+
+/* Route transition — runs whenever the <main> key changes (path switch). */
+@keyframes route-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.992);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+.route-enter {
+  animation: route-enter 520ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* Toasts — slide-in from the right with a slight scale + settle, and a
+   quick horizontal collapse on the way out. */
+@keyframes toast-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(28px, -6px, 0) scale(0.96);
+    filter: blur(4px);
+  }
+  60% {
+    opacity: 1;
+    transform: translate3d(-2px, 0, 0) scale(1.005);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes toast-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(36px, 0, 0) scale(0.95);
+    filter: blur(3px);
+  }
+}
+.toast-in {
+  animation: toast-in 360ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.toast-out {
+  animation: toast-out 240ms cubic-bezier(0.55, 0.06, 0.68, 0.19) both;
+}
+
+/* Cognition-label text swap. The corner label under the core is remounted
+   whenever the mode/target changes; this keyframe gives it a short "cut
+   into place" motion so the change is legible without being noisy. */
+@keyframes cog-label-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(-6px, 0, 0);
+    letter-spacing: 0.16em;
+    filter: blur(2px);
+  }
+  55% {
+    opacity: 1;
+    letter-spacing: 0.08em;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    letter-spacing: 0.08em;
+    filter: blur(0);
+  }
+}
+.cog-label-in {
+  animation: cog-label-in 300ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* Generic content swap — used when a tab / range / selection changes. */
+@keyframes content-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.994);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+.content-in {
+  animation: content-in 340ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes slide-in-left-sm {
+  0% {
+    opacity: 0;
+    transform: translate3d(-10px, 0, 0);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+.slide-in-left-sm {
+  animation: slide-in-left-sm 300ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* Chat message row appearance. */
+@keyframes msg-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+.msg-in {
+  animation: msg-in 300ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes thread-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(-6px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.thread-in {
+  animation: thread-in 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* Number roll used when a counter changes. */
+@keyframes number-tick {
+  0% {
+    transform: translate3d(0, 4px, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+.number-tick {
+  animation: number-tick 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* Scope toggle body — animates the description when it flips. */
+@keyframes scope-flip {
+  0% {
+    transform: translate3d(0, 4px, 0);
+    opacity: 0;
+    filter: blur(3px);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+.scope-flip {
+  animation: scope-flip 320ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* Chat form send-pulse — briefly flashes the compose bar on submit. */
+@keyframes send-pulse {
+  0% {
+    box-shadow: inset 0 0 0 0 oklch(0.62 0.14 38 / 0);
+  }
+  40% {
+    box-shadow: inset 0 -2px 0 0 oklch(0.62 0.14 38 / 0.55);
+  }
+  100% {
+    box-shadow: inset 0 0 0 0 oklch(0.62 0.14 38 / 0);
+  }
+}
+.send-pulse {
+  animation: send-pulse 420ms ease-out both;
+}
+
+/* Unread → focused: one persistent rail element handles all states. It avoids
+   the old end snap caused by handing off from an animated marker to border-l. */
+.thread-row {
+  /* no paint containment — rail sits at left:-2px to align with the hover
+     border, which lives on the row's outer edge (outside the padding box). */
+}
+.thread-unread-rail {
+  position: absolute;
+  left: -2px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform-origin: 50% 50%;
+  pointer-events: none;
+  will-change: transform, background-color, opacity, box-shadow;
+  backface-visibility: hidden;
+  z-index: 1;
+  transition:
+    transform 460ms cubic-bezier(0.32, 0.72, 0, 1),
+    background-color 460ms cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 460ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 160ms ease-out;
+}
+.thread-unread-rail-idle {
+  background: var(--rust);
+  box-shadow: 0 0 10px color-mix(in oklab, var(--rust) 78%, transparent);
+  transform: translate3d(0.55rem, 0, 0) scaleY(0.7);
+  opacity: 0.92;
+}
+.thread-unread-rail-hover {
+  background: var(--rust);
+  box-shadow: 0 0 8px color-mix(in oklab, var(--rust) 55%, transparent);
+  transform: translate3d(0, 0, 0) scaleY(0.65);
+  opacity: 0;
+}
+.group:hover > .thread-unread-rail-hover,
+.group:focus-visible > .thread-unread-rail-hover {
+  opacity: 0.85;
+  transform: translate3d(0, 0, 0) scaleY(1);
+}
+
+.thread-unread-rail-active {
+  background: var(--rail-target, var(--phosphor));
+  /* Immediate base glow; the breathing lives on ::before so it cannot fight
+     the transform/position transition during unread → focused morph. */
+  box-shadow:
+    0 0 5px color-mix(in oklab, var(--rail-target, var(--phosphor)) 86%, transparent),
+    0 0 15px color-mix(in oklab, var(--rail-target, var(--phosphor)) 58%, transparent),
+    0 0 28px color-mix(in oklab, var(--rail-target, var(--phosphor)) 28%, transparent);
+  transform: translate3d(0, 0, 0) scaleY(1);
+  opacity: 1;
+}
+.thread-unread-rail-active::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  bottom: -4px;
+  width: 18px;
+  transform: translate3d(-50%, 0, 0) scaleX(0.82);
+  opacity: 0.78;
+  background: color-mix(in oklab, var(--rail-target, var(--phosphor)) 54%, transparent);
+  filter: blur(9px);
+  animation: rail-focused-breathe 2.4s ease-in-out infinite;
+}
+.thread-row-unread .thread-unread-rail-idle {
+  animation: unread-rail-breathe 2.6s ease-in-out infinite;
+}
+@keyframes unread-rail-breathe {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes rail-focused-breathe {
+  0%,
+  100% {
+    opacity: 0.62;
+    transform: translate3d(-50%, 0, 0) scaleX(0.82);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scaleX(1.34);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thread-row-unread .thread-unread-rail,
+  .thread-unread-rail {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Vault reload — deterministic two-turn sweep, no infinite-animation snap. */
+.vault-reload-icon {
+  transform-origin: 50% 50%;
+  transition: transform 980ms cubic-bezier(0.62, 0, 0.18, 1);
+  will-change: transform;
+}
+
+/* Attachment chips — pending chips use layout-aware exits, no sideways text crush. */
+@keyframes chip-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(-6px, 0, 0) scale(0.92);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+@keyframes chip-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+    max-width: 320px;
+    margin-right: 0.5rem;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(8px, 0, 0) scale(0.9);
+    filter: blur(2px);
+    max-width: 0;
+    margin-right: 0;
+  }
+}
+.chip-in {
+  animation: chip-in 240ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.chip-out {
+  animation: chip-out 220ms cubic-bezier(0.55, 0, 0.68, 0.2) both;
+  overflow: hidden;
+}
+
+.attachment-pending-chip {
+  transform-origin: 0 50%;
+  will-change: transform, opacity, filter;
+  white-space: nowrap;
+}
+.attachment-chip-name {
+  max-width: min(46vw, 340px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Attachment tray — animate open/close so the bar doesn't just snap in. */
+@keyframes tray-in {
+  0% {
+    opacity: 0;
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  100% {
+    opacity: 1;
+    max-height: 200px;
+  }
+}
+.tray-in {
+  animation: tray-in 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  overflow: hidden;
+}
+
+/* Zul thinking / working indicators — scan bars, not generic spinners. */
+@keyframes thinking-bar {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scaleY(0.44);
+  }
+  45% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+.thinking-glyph,
+.working-glyph {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 12px;
+  color: var(--phosphor);
+}
+.thinking-glyph > span,
+.working-glyph > span {
+  display: block;
+  width: 2px;
+  height: 10px;
+  background: currentColor;
+  box-shadow: 0 0 8px color-mix(in oklab, currentColor 55%, transparent);
+  transform-origin: 50% 50%;
+  animation: thinking-bar 980ms cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+.thinking-glyph > span:nth-child(2),
+.working-glyph > span:nth-child(2) {
+  animation-delay: 130ms;
+}
+.thinking-glyph > span:nth-child(3),
+.working-glyph > span:nth-child(3) {
+  animation-delay: 260ms;
+}
+.thinking-toggle {
+  transition:
+    color 180ms ease,
+    transform 180ms ease;
+}
+.thinking-toggle:hover {
+  transform: translate3d(2px, 0, 0);
+}
+
+@keyframes thought-panel-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -5px, 0);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+.thought-panel {
+  animation: thought-panel-in 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes thought-row-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(-8px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.thought-row {
+  animation: thought-row-in 220ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.thought-row-active {
+  color: var(--bone);
+}
+
+/* Streaming caret — smooth blink, not the jerky utility pulse. */
+@keyframes caret-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  95% {
+    opacity: 0.15;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.caret-blink {
+  animation: caret-blink 1s steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip-in,
+  .chip-out,
+  .tray-in,
+  .thinking-glyph > span,
+  .working-glyph > span,
+  .caret-blink,
+  .thought-panel,
+  .thought-row,
+  .thread-unread-rail-active::before {
+    animation: none;
+  }
+}
